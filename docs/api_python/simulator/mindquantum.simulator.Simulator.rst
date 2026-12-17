@@ -1,7 +1,7 @@
 mindquantum.simulator.Simulator
 ================================
 
-.. py:class:: mindquantum.simulator.Simulator(backend, n_qubits=None, seed=None, dtype=None, *args, **kwargs)
+.. py:class:: mindquantum.simulator.Simulator(backend, n_qubits=None, *args, seed=None, dtype=None, **kwargs)
 
     模拟量子线路的量子模拟器。
 
@@ -25,6 +25,10 @@ mindquantum.simulator.Simulator
     - **mqvector_cq** -- 基于 NVIDIA cuQuantum SDK 的态矢量模拟器。与 ``mqvector_gpu``
       具有相同的功能，但利用 cuQuantum 进行优化。需要使用 ``ENABLE_CUQUANTUM=ON`` 构建，
       并正确安装 cuQuantum SDK。
+    - **mqvector_npu** -- 设备常驻的昇腾 NPU 态矢量模拟器。仅支持 ``complex64``，
+      无 CPU 回退或隐式精度转换。支持测量/重置、含噪轨迹、可观测量、伴随梯度以及受支持门的精确
+      parameter-shift 规则。需要启用昇腾支持的构建版本与运行时环境；导入 MindQuantum 不会初始化
+      NPU。不支持仅限密度矩阵的操作。
 
     使用 :func:`mindquantum.simulator.get_supported_simulator` 查看当前环境中可用的后端。
 
@@ -38,7 +42,9 @@ mindquantum.simulator.Simulator
         - **n_qubits** (int) - 量子模拟器的量子比特数量。默认值： ``None``。
         - **seed** (int) - 模拟器的随机种子，如果为 ``None``，种子将由 `numpy.random.randint` 生成。默认值： ``None``。
         - **dtype** (mindquantum.dtype) - 模拟器的数据类型。支持 ``mindquantum.complex64`` 和
-          ``mindquantum.complex128``。默认值： ``None`` （使用 ``complex128``）。
+          ``mindquantum.complex128``。默认值： ``None`` （使用 ``complex128``，但 ``mqvector_npu``
+          默认且仅支持 ``complex64``）。
+        - **device_id** (int) - ``mqvector_npu`` 所使用的逻辑设备号，需作为关键字参数传入。默认值： ``0``。
 
     异常：
         - **TypeError** - 如果 `backend` 不是str。
@@ -159,14 +165,17 @@ mindquantum.simulator.Simulator
 
         .. note::
             传入的线路仅参与期望值和梯度的计算，不会改变模拟器当前的量子态。
+            ``mqvector_npu`` 后端在创建该算子时会对线路和哈密顿量生成快照。其伴随微分要求幺正确定性门；
+            含噪梯度为精确 parameter-shift 导数的单轨迹估计，可通过对多次独立评估取平均来降低方差。
+            由于单个设备内核已使用可用核心，NPU 批处理按顺序执行。
 
         参数：
             - **hams** (Union[:class:`~.core.operators.Hamiltonian`, List[:class:`~.core.operators.Hamiltonian`]]) - 需要计算期望的 :class:`~.core.operators.Hamiltonian` 或者一组 :class:`~.core.operators.Hamiltonian`。
             - **circ_right** (:class:`~.core.circuit.Circuit`) - 上述 :math:`U_r` 电路。
             - **circ_left** (:class:`~.core.circuit.Circuit`) - 上述 :math:`U_l` 电路，默认情况下，这个线路将为 ``None``，在这种情况下， :math:`U_l` 将等于 :math:`U_r` 。默认值： ``None``。
             - **simulator_left** (:class:`~.simulator.Simulator`) - 包含 :math:`\left|\varphi\right>` 的模拟器。如果无，则 :math:`\left|\varphi\right>` 被假定等于 :math:`\left|\psi\right>`。默认值： ``None``。
-            - **parallel_worker** (int) - 并行器数目。并行器可以在并行线程中处理batch。默认值： ``None``。
-            - **pr_shift** (bool) - 是否使用 parameter-shift rule。仅在mqvector模拟器中可用，当电路包含噪声信道时该参数将自动启用。请注意，并非所有门都适用于相同移位值 π/2，因此 FSim 门和自定义参数化门的梯度将通过有限差分法计算，差分值为 0.001。默认值： ``False``。
+            - **parallel_worker** (int) - 并行器数目。并行器可以在并行线程中处理batch。对于 ``mqvector_npu``，设置时须为正整数，但不会创建 CPU 线程池。默认值： ``None``。
+            - **pr_shift** (bool) - 是否使用 parameter-shift rule。在态矢量模拟器中可用，当电路包含噪声信道时该参数将自动启用。请注意，并非所有门都适用于相同移位值 π/2，因此 CPU/GPU 上 FSim 门和自定义含参门的梯度将通过有限差分法计算（差分步长为 0.001）；而 ``mqvector_npu`` 对受支持门（包括受控旋转门、U3、FSim 和 Givens）使用精确局部参数平移规则，并拒绝自定义含参门和 Rn 门，不会替换为有限差分。默认值： ``False``。
 
         返回：
             GradOpsWrapper，一个包含生成梯度算子信息的梯度算子包装器。
