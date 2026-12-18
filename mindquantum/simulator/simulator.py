@@ -102,9 +102,8 @@ class Simulator:
             ``mindquantum.complex64`` and ``mindquantum.complex128``.
             Default: ``None`` (uses ``complex128``, except ``mqvector_npu``
             which defaults to and only supports ``complex64``).
-
-    Keyword Args:
-        device_id (int): Logical device ordinal for ``mqvector_npu``. Default: ``0``.
+        \*\*kwargs: Other arguments.
+            - device_id (int): Logical device ordinal for ``mqvector_npu``. Default: ``0``.
 
     Raises:
         TypeError: if `backend` is not str.
