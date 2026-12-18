@@ -1,7 +1,7 @@
 mindquantum.simulator.Simulator
 ================================
 
-.. py:class:: mindquantum.simulator.Simulator(backend, n_qubits=None, *args, seed=None, dtype=None, **kwargs)
+.. py:class:: mindquantum.simulator.Simulator(backend, n_qubits=None, seed=None, dtype=None, **kwargs)
 
     模拟量子线路的量子模拟器。
 
@@ -44,9 +44,9 @@ mindquantum.simulator.Simulator
         - **dtype** (mindquantum.dtype) - 模拟器的数据类型。支持 ``mindquantum.complex64`` 和
           ``mindquantum.complex128``。默认值： ``None`` （使用 ``complex128``，但 ``mqvector_npu``
           默认且仅支持 ``complex64``）。
+        - **\*\*kwargs** - 其他参数。
 
-    关键字参数：
-        - **device_id** (int) - ``mqvector_npu`` 所使用的逻辑设备号。默认值： ``0``。
+          - **device_id** (int) - ``mqvector_npu`` 所使用的逻辑设备号。默认值： ``0``。
 
     异常：
         - **TypeError** - 如果 `backend` 不是str。
