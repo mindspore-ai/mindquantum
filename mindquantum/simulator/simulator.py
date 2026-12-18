@@ -124,7 +124,7 @@ class Simulator:
     """
 
     # pylint: disable=keyword-arg-before-vararg
-    def __init__(self, backend, n_qubits=None, *args, seed=None, dtype=None, **kwargs):
+    def __init__(self, backend, n_qubits=None, seed=None, dtype=None, **kwargs):
         """Initialize a Simulator object."""
         if isinstance(backend, BackendBase):
             self.backend = backend
@@ -135,7 +135,7 @@ class Simulator:
             if seed is None:
                 seed = np.random.randint(1, 2**23)
             _check_seed(seed)
-            self.backend = SUPPORTED_SIMULATOR.py_class(backend)(backend, n_qubits, seed, dtype, *args, **kwargs)
+            self.backend = SUPPORTED_SIMULATOR.py_class(backend)(backend, n_qubits, seed, dtype, **kwargs)
 
     def __str__(self):
         """Return a string representation of the object."""
