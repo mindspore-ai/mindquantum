@@ -44,7 +44,9 @@ mindquantum.simulator.Simulator
         - **dtype** (mindquantum.dtype) - 模拟器的数据类型。支持 ``mindquantum.complex64`` 和
           ``mindquantum.complex128``。默认值： ``None`` （使用 ``complex128``，但 ``mqvector_npu``
           默认且仅支持 ``complex64``）。
-        - **device_id** (int) - ``mqvector_npu`` 所使用的逻辑设备号，需作为关键字参数传入。默认值： ``0``。
+
+    关键字参数：
+        - **device_id** (int) - ``mqvector_npu`` 所使用的逻辑设备号。默认值： ``0``。
 
     异常：
         - **TypeError** - 如果 `backend` 不是str。
